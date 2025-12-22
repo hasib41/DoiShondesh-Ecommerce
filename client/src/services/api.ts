@@ -1,5 +1,6 @@
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { useAuthStore } from '../store';
+import toast from 'react-hot-toast';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -8,6 +9,7 @@ const api = axios.create({
     headers: {
         'Content-Type': 'application/json',
     },
+    timeout: 10000, // 10 second timeout
 });
 
 // Add auth token to requests
@@ -18,6 +20,26 @@ api.interceptors.request.use((config) => {
     }
     return config;
 });
+
+// Global error handling
+api.interceptors.response.use(
+    (response) => response,
+    (error: AxiosError<{ error?: string; details?: string[] }>) => {
+        const message = error.response?.data?.error || error.message || 'An error occurred';
+
+        // Handle specific error codes
+        if (error.response?.status === 401) {
+            useAuthStore.getState().logout();
+            toast.error('Session expired. Please login again.');
+        } else if (error.response?.status === 429) {
+            toast.error('Too many requests. Please slow down.');
+        } else if (error.response?.status >= 500) {
+            toast.error('Server error. Please try again later.');
+        }
+
+        return Promise.reject(error);
+    }
+);
 
 // Auth API
 export const authApi = {

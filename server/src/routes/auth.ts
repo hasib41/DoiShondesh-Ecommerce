@@ -1,10 +1,15 @@
 import { Router, Request, Response } from 'express';
 import supabase from '../utils/supabase';
+import { registerValidation, loginValidation } from '../middleware/validate';
+import { authRateLimit } from '../middleware/rateLimit';
 
 const router = Router();
 
+// Apply rate limiting to auth routes
+router.use(authRateLimit);
+
 // Register new user
-router.post('/register', async (req: Request, res: Response): Promise<void> => {
+router.post('/register', registerValidation, async (req: Request, res: Response): Promise<void> => {
     try {
         const { email, password, full_name, phone } = req.body;
 
@@ -43,7 +48,7 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
 });
 
 // Login
-router.post('/login', async (req: Request, res: Response): Promise<void> => {
+router.post('/login', loginValidation, async (req: Request, res: Response): Promise<void> => {
     try {
         const { email, password } = req.body;
 
