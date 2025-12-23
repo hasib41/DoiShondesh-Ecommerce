@@ -22,7 +22,9 @@ doi-shondesh-ecommerce/
 ### 1. Setup Supabase
 
 1. Create a project at [supabase.com](https://supabase.com)
-2. Go to SQL Editor and run `supabase/schema.sql`
+2. Go to SQL Editor and run these in order:
+   - `supabase/schema.sql` (creates tables)
+   - `supabase/seed.sql` (adds products & categories)
 3. Get your credentials from Settings → API
 
 ### 2. Configure Environment Variables

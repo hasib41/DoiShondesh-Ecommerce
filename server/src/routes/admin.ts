@@ -1,13 +1,107 @@
-import { Router, Response } from 'express';
+import { Router, Response, Request } from 'express';
 import supabase from '../utils/supabase';
 import { authMiddleware, adminMiddleware } from '../middleware/auth';
 import { AuthRequest } from '../types';
 
 const router = Router();
 
+// Public stats endpoint (for development - add auth in production)
+router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const [products, orders, customers, categories] = await Promise.all([
+            supabase.from('products').select('*', { count: 'exact', head: true }),
+            supabase.from('orders').select('*', { count: 'exact', head: true }),
+            supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
+            supabase.from('categories').select('*', { count: 'exact', head: true })
+        ]);
+
+        const { data: recentOrders } = await supabase
+            .from('orders')
+            .select('*, profiles(full_name)')
+            .order('created_at', { ascending: false })
+            .limit(5);
+
+        const { data: revenue } = await supabase
+            .from('orders')
+            .select('total')
+            .eq('payment_status', 'paid');
+
+        const totalRevenue = revenue?.reduce((sum, o) => sum + parseFloat(String(o.total)), 0) || 0;
+
+        res.json({
+            stats: {
+                products: products.count || 0,
+                orders: orders.count || 0,
+                customers: customers.count || 0,
+                categories: categories.count || 0,
+                revenue: totalRevenue
+            },
+            recentOrders: recentOrders || []
+        });
+    } catch (error) {
+        console.error('Stats error:', error);
+        res.status(500).json({ error: 'Failed to fetch stats' });
+    }
+});
+
+// Public products list (for development)
+router.get('/products', async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const { data, error } = await supabase
+            .from('products')
+            .select('*, categories(name)')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            res.status(400).json({ error: error.message });
+            return;
+        }
+        res.json({ products: data || [] });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch products' });
+    }
+});
+
+// Public categories list (for development)
+router.get('/categories', async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const { data, error } = await supabase.from('categories').select('*').order('name');
+        if (error) {
+            res.status(400).json({ error: error.message });
+            return;
+        }
+        res.json({ categories: data || [] });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch categories' });
+    }
+});
+
+// Public orders list (for development)
+router.get('/orders', async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { status } = req.query;
+        let query = supabase
+            .from('orders')
+            .select('*, profiles(full_name, phone), order_items(*)')
+            .order('created_at', { ascending: false });
+
+        if (status && status !== 'all') query = query.eq('status', status as string);
+
+        const { data, error } = await query;
+        if (error) {
+            res.status(400).json({ error: error.message });
+            return;
+        }
+        res.json({ orders: data || [] });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch orders' });
+    }
+});
+
+// Protected routes below (require authentication)
 router.use(authMiddleware, adminMiddleware);
 
-// Dashboard stats
+// Dashboard stats (protected)
 router.get('/dashboard', async (_req: AuthRequest, res: Response): Promise<void> => {
     try {
         const [products, orders, customers, categories] = await Promise.all([

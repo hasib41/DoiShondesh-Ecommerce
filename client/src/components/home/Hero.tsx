@@ -1,7 +1,43 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Truck, Shield, Star } from 'lucide-react';
+import { ArrowRight, Truck, Shield, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const heroImages = [
+    { src: '/images/hero-banner.png', alt: 'Doi Shondesh Collection' },
+    { src: '/images/products/shondesh.png', alt: 'Premium Shondesh' },
+    { src: '/images/products/mishti-doi.png', alt: 'Mishti Doi' },
+    { src: '/images/products/rosogolla.png', alt: 'Fresh Rosogolla' },
+    { src: '/images/products/ghee.png', alt: 'Pure Ghee' },
+];
 
 export default function Hero() {
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+    // Auto-slide effect
+    useEffect(() => {
+        if (!isAutoPlaying) return;
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+        }, 4000);
+        return () => clearInterval(timer);
+    }, [isAutoPlaying]);
+
+    const nextSlide = () => {
+        setIsAutoPlaying(false);
+        setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+    };
+
+    const prevSlide = () => {
+        setIsAutoPlaying(false);
+        setCurrentSlide((prev) => (prev - 1 + heroImages.length) % heroImages.length);
+    };
+
+    const goToSlide = (index: number) => {
+        setIsAutoPlaying(false);
+        setCurrentSlide(index);
+    };
+
     return (
         <section className="relative overflow-hidden">
             {/* Background */}
@@ -58,20 +94,69 @@ export default function Hero() {
                         </div>
                     </div>
 
-                    {/* Image */}
-                    <div className="relative animate-slide-up hidden lg:block">
+                    {/* Image Slider */}
+                    <div className="relative animate-slide-up">
                         <div className="relative z-10">
-                            {/* Placeholder for product images - replace with actual images */}
-                            <div className="w-full aspect-square bg-gradient-to-br from-honey-200 to-honey-400 
-                           rounded-3xl shadow-2xl flex items-center justify-center">
-                                <span className="text-[200px] animate-float">🍯</span>
+                            {/* Main Image Slider */}
+                            <div className="relative w-full aspect-square rounded-3xl shadow-2xl overflow-hidden bg-gradient-to-br from-honey-100 to-honey-200">
+                                {heroImages.map((image, index) => (
+                                    <div
+                                        key={index}
+                                        className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentSlide
+                                                ? 'opacity-100 scale-100'
+                                                : 'opacity-0 scale-105'
+                                            }`}
+                                    >
+                                        <img
+                                            src={image.src}
+                                            alt={image.alt}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                                (e.target as HTMLImageElement).src = 'https://placehold.co/600x600/FDF2E9/D4882C?text=🍯+Doi+Shondesh';
+                                            }}
+                                        />
+                                    </div>
+                                ))}
+
+                                {/* Navigation Arrows */}
+                                <button
+                                    onClick={prevSlide}
+                                    className="absolute left-4 top-1/2 -translate-y-1/2 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all z-20"
+                                    aria-label="Previous slide"
+                                >
+                                    <ChevronLeft className="w-6 h-6 text-earth-700" />
+                                </button>
+                                <button
+                                    onClick={nextSlide}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all z-20"
+                                    aria-label="Next slide"
+                                >
+                                    <ChevronRight className="w-6 h-6 text-earth-700" />
+                                </button>
+
+                                {/* Dots Indicator */}
+                                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+                                    {heroImages.map((_, index) => (
+                                        <button
+                                            key={index}
+                                            onClick={() => goToSlide(index)}
+                                            className={`w-2.5 h-2.5 rounded-full transition-all ${index === currentSlide
+                                                    ? 'bg-honey-500 w-8'
+                                                    : 'bg-white/60 hover:bg-white'
+                                                }`}
+                                            aria-label={`Go to slide ${index + 1}`}
+                                        />
+                                    ))}
+                                </div>
                             </div>
 
                             {/* Floating Card 1 */}
-                            <div className="absolute -bottom-6 -left-6 glass rounded-2xl p-4 shadow-xl animate-float">
+                            <div className="absolute -bottom-6 -left-6 glass rounded-2xl p-4 shadow-xl animate-float hidden md:block">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 bg-honey-500 rounded-full flex items-center justify-center text-2xl">
-                                        🥜
+                                    <div className="w-12 h-12 bg-honey-500 rounded-full flex items-center justify-center">
+                                        <img src="/images/products/ghee.png" alt="Ghee" className="w-10 h-10 rounded-full object-cover"
+                                            onError={(e) => { (e.target as HTMLImageElement).src = ''; (e.target as HTMLImageElement).innerText = '🥜'; }}
+                                        />
                                     </div>
                                     <div>
                                         <p className="text-sm font-semibold text-earth-800">Premium Ghee</p>
@@ -81,11 +166,13 @@ export default function Hero() {
                             </div>
 
                             {/* Floating Card 2 */}
-                            <div className="absolute -top-4 -right-4 glass rounded-2xl p-4 shadow-xl animate-float"
+                            <div className="absolute -top-4 -right-4 glass rounded-2xl p-4 shadow-xl animate-float hidden md:block"
                                 style={{ animationDelay: '1s' }}>
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center text-2xl">
-                                        🍬
+                                    <div className="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center overflow-hidden">
+                                        <img src="/images/products/rosogolla.png" alt="Sweets" className="w-10 h-10 rounded-full object-cover"
+                                            onError={(e) => { (e.target as HTMLImageElement).src = ''; (e.target as HTMLImageElement).innerText = '🍬'; }}
+                                        />
                                     </div>
                                     <div>
                                         <p className="text-sm font-semibold text-earth-800">Sweet Mishti</p>

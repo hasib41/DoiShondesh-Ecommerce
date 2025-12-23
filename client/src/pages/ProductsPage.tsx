@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, Grid, List, X } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import ProductCard from '../components/products/ProductCard';
 import { productsApi, categoriesApi } from '../services/api';
 import { Product, Category } from '../types';
@@ -91,8 +91,8 @@ export default function ProductsPage() {
                                             key={cat.id}
                                             onClick={() => handleCategoryChange(cat.slug)}
                                             className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${category === cat.slug
-                                                    ? 'bg-honey-100 text-honey-700 font-medium'
-                                                    : 'text-earth-600 hover:bg-earth-100'
+                                                ? 'bg-honey-100 text-honey-700 font-medium'
+                                                : 'text-earth-600 hover:bg-earth-100'
                                                 }`}
                                         >
                                             {cat.name}
@@ -135,8 +135,8 @@ export default function ProductsPage() {
                                             key={cat.id}
                                             onClick={() => { handleCategoryChange(cat.slug); setShowFilters(false); }}
                                             className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${category === cat.slug
-                                                    ? 'bg-honey-100 text-honey-700 font-medium'
-                                                    : 'text-earth-600 hover:bg-earth-100'
+                                                ? 'bg-honey-100 text-honey-700 font-medium'
+                                                : 'text-earth-600 hover:bg-earth-100'
                                                 }`}
                                         >
                                             {cat.name}
@@ -181,8 +181,8 @@ export default function ProductsPage() {
                                                     setSearchParams(searchParams);
                                                 }}
                                                 className={`w-10 h-10 rounded-lg font-medium transition-colors ${pagination.page === i + 1
-                                                        ? 'bg-honey-500 text-white'
-                                                        : 'bg-white text-earth-600 hover:bg-honey-100'
+                                                    ? 'bg-honey-500 text-white'
+                                                    : 'bg-white text-earth-600 hover:bg-honey-100'
                                                     }`}
                                             >
                                                 {i + 1}

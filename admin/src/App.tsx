@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingBag, Users, FolderTree, Settings, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, FolderTree, Settings, Menu, X } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import Orders from './pages/Orders';
@@ -45,8 +45,8 @@ function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) 
                                 to={item.path}
                                 onClick={onClose}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
-                                        ? 'bg-honey-500 text-white'
-                                        : 'text-earth-100 hover:bg-earth-800'
+                                    ? 'bg-honey-500 text-white'
+                                    : 'text-earth-100 hover:bg-earth-800'
                                     }`}
                             >
                                 <item.icon className="w-5 h-5" />

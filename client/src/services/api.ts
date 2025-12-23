@@ -25,15 +25,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error: AxiosError<{ error?: string; details?: string[] }>) => {
-        const message = error.response?.data?.error || error.message || 'An error occurred';
-
         // Handle specific error codes
         if (error.response?.status === 401) {
             useAuthStore.getState().logout();
             toast.error('Session expired. Please login again.');
         } else if (error.response?.status === 429) {
             toast.error('Too many requests. Please slow down.');
-        } else if (error.response?.status >= 500) {
+        } else if (error.response?.status && error.response.status >= 500) {
             toast.error('Server error. Please try again later.');
         }
 
