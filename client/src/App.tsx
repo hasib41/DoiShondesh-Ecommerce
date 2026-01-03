@@ -5,6 +5,10 @@ import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CartPage from './pages/CartPage';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import AccountPage from './pages/AccountPage';
+import CheckoutPage from './pages/CheckoutPage';
 
 function App() {
     return (
@@ -18,10 +22,10 @@ function App() {
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/categories" element={<ProductsPage />} />
                     <Route path="/about" element={<AboutPlaceholder />} />
-                    <Route path="/login" element={<AuthPlaceholder />} />
-                    <Route path="/register" element={<AuthPlaceholder />} />
-                    <Route path="/checkout" element={<CheckoutPlaceholder />} />
-                    <Route path="/account" element={<AccountPlaceholder />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/checkout" element={<CheckoutPage />} />
+                    <Route path="/account" element={<AccountPage />} />
                     <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
@@ -40,41 +44,6 @@ function AboutPlaceholder() {
                 pure organic honey, and authentic ghee. Our products are crafted with love, following recipes
                 passed down through generations.
             </p>
-        </div>
-    );
-}
-
-function AuthPlaceholder() {
-    return (
-        <div className="max-w-md mx-auto px-4 py-16">
-            <div className="bg-white rounded-2xl shadow-lg p-8">
-                <h1 className="font-display text-2xl font-bold text-earth-800 mb-6 text-center">
-                    Coming Soon
-                </h1>
-                <p className="text-earth-600 text-center">
-                    Authentication will be available once Supabase is configured.
-                </p>
-            </div>
-        </div>
-    );
-}
-
-function CheckoutPlaceholder() {
-    return (
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-            <h1 className="font-display text-3xl font-bold text-earth-800 mb-6">Checkout</h1>
-            <p className="text-earth-600">
-                Checkout functionality will be available once Supabase is configured and authentication is set up.
-            </p>
-        </div>
-    );
-}
-
-function AccountPlaceholder() {
-    return (
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-            <h1 className="font-display text-3xl font-bold text-earth-800 mb-6">My Account</h1>
-            <p className="text-earth-600">Please login to access your account.</p>
         </div>
     );
 }
