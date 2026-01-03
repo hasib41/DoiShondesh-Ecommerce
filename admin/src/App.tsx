@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Package, ShoppingBag, FolderTree, Settings, Menu, X } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import Orders from './pages/Orders';
 import Categories from './pages/Categories';
+import Login from './pages/Login';
 
 const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -68,8 +69,22 @@ function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) 
     );
 }
 
-function App() {
+function ProtectedRoute({ children }: { children: JSX.Element }) {
+    const token = localStorage.getItem('admin_token');
+    if (!token) {
+        return <Navigate to="/login" replace />;
+    }
+    return children;
+}
+
+function AdminLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        localStorage.removeItem('admin_token');
+        navigate('/login');
+    };
 
     return (
         <div className="min-h-screen bg-earth-50">
@@ -88,6 +103,12 @@ function App() {
                         <div className="w-8 h-8 bg-honey-500 rounded-full flex items-center justify-center text-white font-semibold">
                             A
                         </div>
+                        <button
+                            onClick={handleLogout}
+                            className="text-sm text-red-600 hover:text-red-800"
+                        >
+                            Logout
+                        </button>
                     </div>
                 </header>
 
@@ -98,11 +119,23 @@ function App() {
                         <Route path="/products" element={<Products />} />
                         <Route path="/orders" element={<Orders />} />
                         <Route path="/categories" element={<Categories />} />
-                        <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                 </main>
             </div>
         </div>
+    );
+}
+
+function App() {
+    return (
+        <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/*" element={
+                <ProtectedRoute>
+                    <AdminLayout />
+                </ProtectedRoute>
+            } />
+        </Routes>
     );
 }
 
