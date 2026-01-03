@@ -6,7 +6,8 @@
     "scripts": {
         "dev": "vite --port 5174",
         "build": "tsc -b && vite build",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "lint": "eslint ."
     },
     "dependencies": {
         "@supabase/supabase-js": "^2.39.0",
