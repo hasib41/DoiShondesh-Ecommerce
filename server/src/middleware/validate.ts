@@ -25,12 +25,13 @@ export const validate = (rules: ValidationRule[]) => {
 
             // Type checks
             switch (rule.type) {
-                case 'email':
+                case 'email': {
                     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                     if (!emailRegex.test(value)) {
                         errors.push(`${rule.field} must be a valid email`);
                     }
                     break;
+                }
                 case 'string':
                     if (typeof value !== 'string') {
                         errors.push(`${rule.field} must be a string`);

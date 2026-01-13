@@ -5,6 +5,10 @@ import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CartPage from './pages/CartPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import CheckoutPage from './pages/CheckoutPage';
+import AccountPage from './pages/AccountPage';
 
 function App() {
     return (
@@ -18,10 +22,10 @@ function App() {
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/categories" element={<ProductsPage />} />
                     <Route path="/about" element={<AboutPlaceholder />} />
-                    <Route path="/login" element={<AuthPlaceholder />} />
-                    <Route path="/register" element={<AuthPlaceholder />} />
-                    <Route path="/checkout" element={<CheckoutPlaceholder />} />
-                    <Route path="/account" element={<AccountPlaceholder />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/checkout" element={<CheckoutPage />} />
+                    <Route path="/account" element={<AccountPage />} />
                     <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
